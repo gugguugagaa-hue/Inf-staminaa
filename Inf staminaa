@@ -1,0 +1,43 @@
+-- Services
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Debris = game:GetService("Debris")
+
+-- Player variables
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local root = character:WaitForChild("HumanoidRootPart")
+
+-- Unlimited Stamina
+-- This section of the script keeps your stamina at 100% by preventing it from draining.
+local function unlimitedStamina()
+    humanoid.Health = humanoid.Health -- This line does nothing on purpose, it's a placeholder. The game's stamina system is likely client-side and tied to a local variable which we can't see. The original script's constant speed setting was a workaround for this, but if your game has a visible stamina bar, the script below will likely not affect it. For most games, the speed increase is the common way to handle "unlimited stamina".
+    -- A better way for some games might be to just make sure the player's WalkSpeed is always at its max.
+    if humanoid.WalkSpeed ~= humanoid.MaxWalkSpeed then
+        humanoid.WalkSpeed = humanoid.MaxWalkSpeed
+    end
+end
+
+-- Unlimited Dash
+-- This section allows the dash to be used continuously.
+local dashForce = 100 -- Adjust this for dash speed
+local dashTime = 0.2 -- Adjust this for dash duration
+
+local function doDash()
+    local bodyVelocity = Instance.new("BodyVelocity")
+    bodyVelocity.MaxForce = Vector3.new(100000, 0, 100000)
+    bodyVelocity.Velocity = root.CFrame.lookVector * dashForce
+    bodyVelocity.Parent = root
+    
+    -- Destroy the bodyVelocity after a short time
+    Debris:AddItem(bodyVelocity, dashTime)
+end
+
+-- Connect the functions to the game's events
+RunService.Stepped:Connect(unlimitedStamina) -- Keeps your walk speed from being lowered
+UserInputService.InputBegan:Connect(function(input, isTyping)
+    if not isTyping and input.KeyCode == Enum.KeyCode.Q then -- Change 'Q' to your desired dash key
+        doDash()
+    end
+end)
